@@ -22,6 +22,9 @@ const locales = { th: 'th_TH', en: 'en_US' };
 const pages = { 'x-default': base.href, th: new URL('th/', base).href, en: new URL('en/', base).href };
 const textElements = /(<([a-z][a-z0-9]*)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)([^<]*)(<\/\2>)/g;
 const languageButtons = /<button type="button" data-lang="(th|en)"([^>]*)>(TH|EN)<\/button>/g;
+const revision = /^[a-f0-9]{40}$/i.test(process.env.GITHUB_SHA ?? '')
+  ? ' · ' + process.env.GITHUB_SHA.slice(0, 7)
+  : '';
 
 function escapeHtml(value) {
   return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
@@ -81,6 +84,8 @@ function renderPage(language) {
     .replace(/(<meta name="description" content=")[^"]*(" \/>)/, (_, open, close) =>
       open + escapeHtml(copy.pageDescription) + close)
     .replace('</head>', () => metadata.join('\n') + '\n</head>')
+    .replace(/(<span id="appVersion"[^>]*>)([^<]+)(<\/span>)/, (_, open, version, close) =>
+      open + version + revision + close)
     .replace(textElements, (_, open, tag, key, previous, close) => {
       if (!Object.hasOwn(copy, key)) throw new Error('Missing ' + lang + ' translation for ' + key);
       return open + escapeHtml(copy[key].replace('{unit}', copy.unitIn)) + close;
@@ -97,6 +102,8 @@ for (const [code, folder] of [['', './'], ['th', 'th/'], ['en', 'en/']]) {
 
 await mkdir(new URL('assets/', output), { recursive: true });
 await copyFile(new URL('../' + previewPath, import.meta.url), new URL(previewPath, output));
+const fontLicense = 'assets/OFL-NotoSansThai.txt';
+await copyFile(new URL('../' + fontLicense, import.meta.url), new URL(fontLicense, output));
 
 const sitemap = Object.values(pages).map(url => '  <url><loc>' + escapeHtml(url) + '</loc></url>').join('\n');
 await writeFile(new URL('sitemap.xml', output),
