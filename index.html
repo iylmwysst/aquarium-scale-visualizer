@@ -1249,6 +1249,11 @@
       ctx.restore();
     }
 
+    function drawRightAlignedLabel(ctx, label, right, y) {
+      // Position the text explicitly so Canvas does not need to right-align it.
+      ctx.fillText(label, right - ctx.measureText(label).width, y);
+    }
+
     function renderBlueprint() {
       const canvas = el.blueprintCanvas;
       canvas.width = CANVAS_W * DPR;
@@ -1332,7 +1337,7 @@
       ctx.strokeStyle = '#475569';
       ctx.fillStyle = '#2d333b';
       ctx.font = '500 14px "Noto Sans Thai", Inter, sans-serif';
-      ctx.textAlign = 'right';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
 
       // Vertical spine
@@ -1355,7 +1360,7 @@
         ctx.stroke();
 
         if (isMajor && tick > 0) {
-          ctx.fillText(`${tick * minorInterval} ${unitLabel()}`, rulerX - 18, y);
+          drawRightAlignedLabel(ctx, `${tick * minorInterval} ${unitLabel()}`, rulerX - 18, y);
         }
       }
 
@@ -1542,17 +1547,17 @@
       drawArrowLine(ctx, leftDimX, tankTopY, leftDimX, standTopY);
       drawArrowLine(ctx, leftDimX, standTopY, leftDimX, baselineY);
 
-      ctx.textAlign = 'right';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.font = '600 14px "Noto Sans Thai", Inter, sans-serif';
-      ctx.fillText(heightLabel, leftDimX - 10, (tankTopY + standTopY) / 2 - 9);
+      drawRightAlignedLabel(ctx, heightLabel, leftDimX - 10, (tankTopY + standTopY) / 2 - 9);
       ctx.font = '400 13px "Noto Sans Thai", Inter, sans-serif';
-      ctx.fillText(alternateHeight, leftDimX - 10, (tankTopY + standTopY) / 2 + 9);
+      drawRightAlignedLabel(ctx, alternateHeight, leftDimX - 10, (tankTopY + standTopY) / 2 + 9);
 
       ctx.font = '600 14px "Noto Sans Thai", Inter, sans-serif';
-      ctx.fillText(standLabel, leftDimX - 10, (standTopY + baselineY) / 2 - 9);
+      drawRightAlignedLabel(ctx, standLabel, leftDimX - 10, (standTopY + baselineY) / 2 - 9);
       ctx.font = '400 13px "Noto Sans Thai", Inter, sans-serif';
-      ctx.fillText(alternateStand, leftDimX - 10, (standTopY + baselineY) / 2 + 9);
+      drawRightAlignedLabel(ctx, alternateStand, leftDimX - 10, (standTopY + baselineY) / 2 + 9);
 
       // Above Side Tank: Width/Depth
       drawArrowLine(ctx, sideX, tankTopY - 16, sideX + sideW, tankTopY - 16);
