@@ -105,6 +105,10 @@ await copyFile(new URL('../' + previewPath, import.meta.url), new URL(previewPat
 const fontLicense = 'assets/OFL-NotoSansThai.txt';
 await copyFile(new URL('../' + fontLicense, import.meta.url), new URL(fontLicense, output));
 
+// Keep the Search Console verification file at the public site root.
+const verificationFile = 'google63717f283bdaef50.html';
+await copyFile(new URL('../' + verificationFile, import.meta.url), new URL(verificationFile, output));
+
 const sitemap = Object.values(pages).map(url => '  <url><loc>' + escapeHtml(url) + '</loc></url>').join('\n');
 await writeFile(new URL('sitemap.xml', output),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemap + '\n</urlset>\n');
