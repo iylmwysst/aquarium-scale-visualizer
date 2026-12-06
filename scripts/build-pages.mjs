@@ -84,6 +84,7 @@ function renderPage(language) {
     .replace(/(<meta name="description" content=")[^"]*(" \/>)/, (_, open, close) =>
       open + escapeHtml(copy.pageDescription) + close)
     .replace('</head>', () => metadata.join('\n') + '\n</head>')
+    .replaceAll('href="assets/icon.', language ? 'href="../assets/icon.' : 'href="assets/icon.')
     .replace(/(<span id="appVersion"[^>]*>)([^<]+)(<\/span>)/, (_, open, version, close) =>
       open + version + revision + close)
     .replace(textElements, (_, open, tag, key, previous, close) => {
@@ -102,6 +103,9 @@ for (const [code, folder] of [['', './'], ['th', 'th/'], ['en', 'en/']]) {
 
 await mkdir(new URL('assets/', output), { recursive: true });
 await copyFile(new URL('../' + previewPath, import.meta.url), new URL(previewPath, output));
+for (const icon of ['assets/icon.svg', 'assets/icon.png']) {
+  await copyFile(new URL('../' + icon, import.meta.url), new URL(icon, output));
+}
 const fontLicense = 'assets/OFL-NotoSansThai.txt';
 await copyFile(new URL('../' + fontLicense, import.meta.url), new URL(fontLicense, output));
 
