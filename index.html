@@ -96,7 +96,7 @@
     <div class="flex flex-col items-center text-center">
 
       <!-- Minimalist Architectural SVG Illustration -->
-      <span id="appVersion" class="font-mono text-[10px] leading-none text-slate-500">v1.0.1</span>
+      <span id="appVersion" class="font-mono text-[10px] leading-none text-slate-500">v1.0.2</span>
       <div class="w-48 h-28 mb-4 flex items-center justify-center">
         <svg viewBox="0 0 220 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <!-- Subtle graph backdrop -->
@@ -155,7 +155,7 @@
                 type="number"
                 inputmode="numeric"
                 min="100"
-                max="220"
+                max="440"
                 value="175"
                 class="w-20 text-center text-3xl font-bold text-slate-900 bg-transparent outline-none"
               />
@@ -343,17 +343,17 @@
             <div class="grid grid-cols-3 gap-2.5">
               <div>
                 <label for="customL" data-i18n="customLength" class="block text-[11px] font-medium text-slate-600 mb-1">ยาว (นิ้ว)</label>
-                <input id="customL" type="number" inputmode="numeric" min="12" max="96" value="60"
+                <input id="customL" type="number" inputmode="numeric" min="12" max="192" value="60"
                   class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 text-center focus:ring-2 focus:ring-teal-500 outline-none" />
               </div>
               <div>
                 <label for="customW" data-i18n="customWidth" class="block text-[11px] font-medium text-slate-600 mb-1">กว้าง (นิ้ว)</label>
-                <input id="customW" type="number" inputmode="numeric" min="8" max="48" value="20"
+                <input id="customW" type="number" inputmode="numeric" min="8" max="96" value="20"
                   class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 text-center focus:ring-2 focus:ring-teal-500 outline-none" />
               </div>
               <div>
                 <label for="customH" data-i18n="customHeight" class="block text-[11px] font-medium text-slate-600 mb-1">สูง (นิ้ว)</label>
-                <input id="customH" type="number" inputmode="numeric" min="8" max="48" value="20"
+                <input id="customH" type="number" inputmode="numeric" min="8" max="96" value="20"
                   class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 text-center focus:ring-2 focus:ring-teal-500 outline-none" />
               </div>
             </div>
@@ -381,7 +381,7 @@
             <div class="flex items-center gap-1.5">
               <button type="button" id="vizHeightMinus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold flex items-center justify-center cursor-pointer">−</button>
               <div class="flex items-baseline bg-white border border-slate-200 rounded-lg px-2 py-1">
-                <input id="vizHeightInput" type="number" inputmode="numeric" min="100" max="220" value="175"
+                <input id="vizHeightInput" type="number" inputmode="numeric" min="100" max="440" value="175"
                   class="w-11 text-center text-sm font-bold text-slate-800 bg-transparent outline-none" />
                 <span data-i18n="unitCm" class="text-[11px] text-slate-400">ซม.</span>
               </div>
@@ -399,7 +399,7 @@
             <div class="flex items-center gap-1.5">
               <button type="button" id="standMinus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold flex items-center justify-center cursor-pointer">−</button>
               <div class="flex items-baseline bg-white border border-slate-200 rounded-lg px-2 py-1">
-                <input id="standInput" type="number" inputmode="numeric" min="20" max="48" value="36"
+                <input id="standInput" type="number" inputmode="numeric" min="0" max="96" value="36"
                   class="w-14 text-center text-sm font-bold text-slate-800 bg-transparent outline-none" />
                 <span id="standUnit" class="text-[11px] text-slate-400">นิ้ว</span>
               </div>
@@ -582,10 +582,10 @@
 
     const INCH_IN_CM = 2.54;
     const SIZE_INPUTS = {
-      tankL: { id: 'customL', min: 12, max: 96, fallback: 24 },
-      tankW: { id: 'customW', min: 8, max: 48, fallback: 12 },
-      tankH: { id: 'customH', min: 8, max: 48, fallback: 12 },
-      standH: { id: 'standInput', min: 20, max: 48, fallback: 36 },
+      tankL: { id: 'customL', min: 12, max: 192, fallback: 24 },
+      tankW: { id: 'customW', min: 8, max: 96, fallback: 12 },
+      tankH: { id: 'customH', min: 8, max: 96, fallback: 12 },
+      standH: { id: 'standInput', min: 0, max: 96, fallback: 36 },
     };
 
     const state = {
@@ -763,9 +763,10 @@
     }
 
     function readSizeInput(key) {
-      const { id, fallback } = SIZE_INPUTS[key];
-      const value = Number(el[id].value);
-      if (!Number.isFinite(value) || value === 0) return fallback;
+      const { id, min, fallback } = SIZE_INPUTS[key];
+      const raw = el[id].value;
+      const value = Number(raw);
+      if (raw === '' || !Number.isFinite(value) || (min > 0 && value === 0)) return fallback;
       // Keep the exact measurement when a rounded conversion is left unchanged.
       if (value === sizeInUnit(state[key])) return state[key];
       return state.unit === 'cm' ? Number(value.toFixed(2)) / INCH_IN_CM : Math.round(value);
@@ -854,19 +855,20 @@
       ctx.stroke();
 
       const angle = Math.atan2(y2 - y1, x2 - x1);
+      const head = Math.min(headLen, Math.hypot(x2 - x1, y2 - y1) / 2);
       // Start arrowhead
       ctx.beginPath();
       ctx.moveTo(x1, y1);
-      ctx.lineTo(x1 + headLen * Math.cos(angle - Math.PI / 6), y1 + headLen * Math.sin(angle - Math.PI / 6));
-      ctx.lineTo(x1 + headLen * Math.cos(angle + Math.PI / 6), y1 + headLen * Math.sin(angle + Math.PI / 6));
+      ctx.lineTo(x1 + head * Math.cos(angle - Math.PI / 6), y1 + head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x1 + head * Math.cos(angle + Math.PI / 6), y1 + head * Math.sin(angle + Math.PI / 6));
       ctx.closePath();
       ctx.fill();
 
       // End arrowhead
       ctx.beginPath();
       ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
-      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -1349,6 +1351,42 @@
       draw(x - offset, y);
     }
 
+    function drawStand(ctx, x, y, width, height, doorCount) {
+      ctx.fillStyle = '#eef0f2';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(x, y, width, height);
+      ctx.strokeRect(x, y, width, height);
+
+      const doorPad = 6;
+      const innerWidth = width - doorPad * 2;
+      const innerHeight = height - doorPad * 2 - 4;
+      if (doorCount > 0 && innerWidth > 0 && innerHeight > 0) {
+        const innerX = x + doorPad;
+        const innerY = y + doorPad;
+        ctx.strokeStyle = '#8b95a1';
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(innerX, innerY, innerWidth, innerHeight);
+        ctx.beginPath();
+        for (let door = 1; door < doorCount; door++) {
+          const dividerX = innerX + innerWidth * door / doorCount;
+          ctx.moveTo(dividerX, innerY);
+          ctx.lineTo(dividerX, innerY + innerHeight);
+        }
+        ctx.stroke();
+      }
+
+      if (height > 4) {
+        const plinthY = y + height - 4;
+        ctx.strokeStyle = '#9ca3af';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, plinthY);
+        ctx.lineTo(x + width, plinthY);
+        ctx.stroke();
+      }
+    }
+
     function renderBlueprint() {
       const canvas = el.blueprintCanvas;
       canvas.width = CANVAS_W * DPR;
@@ -1392,7 +1430,9 @@
       ctx.fillStyle = '#f4f5f6';
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      const minorInterval = state.unit === 'cm' ? 5 : 2;
+      // Keep the grid legible when larger dimensions shrink the drawing scale.
+      const baseInterval = state.unit === 'cm' ? 5 : 2;
+      const minorInterval = baseInterval * (baseInterval * cmPerUnit() * pxPerCm < 7 ? 2 : 1);
       const minorStep = minorInterval * cmPerUnit() * pxPerCm;
       const majorStep = minorStep * 5;
 
@@ -1492,6 +1532,7 @@
       const sideX = humanLeftX + humanW + equalGap;
 
       const standHpx = S_exact * pxPerCm;
+      const hasStand = state.standH > 0;
       const tankHpx = H_exact * pxPerCm;
       const standTopY = baselineY - standHpx;
       const tankTopY = standTopY - tankHpx;
@@ -1502,44 +1543,10 @@
       // -----------------------------------------------------------------------
       // 4. FRONT VIEW TANK & CABINET STAND
       // -----------------------------------------------------------------------
-      // Stand cabinet
-      ctx.fillStyle = '#eef0f2';
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.6;
-      ctx.fillRect(frontX, standTopY, frontW, standHpx);
-      ctx.strokeRect(frontX, standTopY, frontW, standHpx);
-
-      // Cabinet doors proportional to width
-      const doorPad = 6;
-      const innerX = frontX + doorPad;
-      const innerY = standTopY + doorPad;
-      const innerW = frontW - doorPad * 2;
-      const innerH = standHpx - doorPad * 2 - 4;
-      ctx.strokeStyle = '#8b95a1';
-      ctx.lineWidth = 1.1;
-      ctx.strokeRect(innerX, innerY, innerW, innerH);
-
-      if (state.tankL > 26 && state.tankL <= 64) {
-        ctx.beginPath();
-        ctx.moveTo(innerX + innerW / 2, innerY);
-        ctx.lineTo(innerX + innerW / 2, innerY + innerH);
-        ctx.stroke();
-      } else if (state.tankL > 64) {
-        ctx.beginPath();
-        ctx.moveTo(innerX + innerW / 3, innerY);
-        ctx.lineTo(innerX + innerW / 3, innerY + innerH);
-        ctx.moveTo(innerX + (innerW * 2) / 3, innerY);
-        ctx.lineTo(innerX + (innerW * 2) / 3, innerY + innerH);
-        ctx.stroke();
+      if (hasStand) {
+        const doorCount = state.tankL > 64 ? 3 : state.tankL > 26 ? 2 : 1;
+        drawStand(ctx, frontX, standTopY, frontW, standHpx, doorCount);
       }
-
-      // Base plinth line
-      ctx.strokeStyle = '#9ca3af';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(frontX, baselineY - 4);
-      ctx.lineTo(frontX + frontW, baselineY - 4);
-      ctx.stroke();
 
       // Aquarium glass tank
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
@@ -1558,39 +1565,14 @@
       // -----------------------------------------------------------------------
       drawHumanFigure(ctx, state.gender, state.humanHeightCm, humanCenterX, baselineY, pxPerCm);
 
-      // Dashed height reference line from top of head
-      const dashStartX = humanCenterX + Math.max(14, humanW * 0.25);
-      const dashLen = Math.min(72, Math.max(36, equalGap * 0.65));
-      ctx.save();
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 1.25;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(dashStartX, humanTopY);
-      ctx.lineTo(dashStartX + dashLen, humanTopY);
-      ctx.stroke();
-      ctx.restore();
-
       ctx.fillStyle = '#1f2937';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      drawBlueprintLabel(ctx, `${state.humanHeightCm} ${t('unitCm')}`, dashStartX + dashLen + 7, humanTopY, 15, 600);
+      ctx.textBaseline = 'bottom';
+      drawBlueprintLabel(ctx, `${state.humanHeightCm} ${t('unitCm')}`, humanCenterX, humanTopY - 7, 15, 600, 'center');
 
       // -----------------------------------------------------------------------
       // 6. SIDE VIEW TANK & CABINET STAND
       // -----------------------------------------------------------------------
-      ctx.fillStyle = '#eef0f2';
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.6;
-      ctx.fillRect(sideX, standTopY, sideW, standHpx);
-      ctx.strokeRect(sideX, standTopY, sideW, standHpx);
-
-      ctx.strokeStyle = '#9ca3af';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(sideX, baselineY - 4);
-      ctx.lineTo(sideX + sideW, baselineY - 4);
-      ctx.stroke();
+      if (hasStand) drawStand(ctx, sideX, standTopY, sideW, standHpx, 0);
 
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.fillRect(sideX, tankTopY, sideW, tankHpx);
@@ -1636,14 +1618,11 @@
       // Left of Front Tank: Tank Height & Stand Height
       const leftDimX = frontX - 15;
       drawArrowLine(ctx, leftDimX, tankTopY, leftDimX, standTopY);
-      drawArrowLine(ctx, leftDimX, standTopY, leftDimX, baselineY);
-
-      const heightLabelY = (tankTopY + standTopY) / 2;
-      const standLabelY = (standTopY + baselineY) / 2;
+      const standLabelY = Math.min((standTopY + baselineY) / 2, baselineY - 17);
+      const maxHeightLabelY = hasStand ? standLabelY - 36 : baselineY - 17;
+      const heightLabelY = Math.min((tankTopY + standTopY) / 2, maxHeightLabelY);
       drawBlueprintLabel(ctx, heightLabel, leftDimX - 10, heightLabelY - 9, 14, 600, 'right');
       drawBlueprintLabel(ctx, alternateHeight, leftDimX - 10, heightLabelY + 9, 13, 400, 'right');
-      drawBlueprintLabel(ctx, standLabel, leftDimX - 10, standLabelY - 9, 14, 600, 'right');
-      drawBlueprintLabel(ctx, alternateStand, leftDimX - 10, standLabelY + 9, 13, 400, 'right');
 
       // Above Side Tank: Width/Depth
       drawArrowLine(ctx, sideX, tankTopY - 16, sideX + sideW, tankTopY - 16);
@@ -1655,13 +1634,17 @@
       // Right of Side Tank: Tank Height & Stand Height
       const rightDimX = sideX + sideW + 15;
       drawArrowLine(ctx, rightDimX, tankTopY, rightDimX, standTopY);
-      drawArrowLine(ctx, rightDimX, standTopY, rightDimX, baselineY);
-
       ctx.textBaseline = 'middle';
       drawBlueprintLabel(ctx, heightLabel, rightDimX + 10, heightLabelY - 9, 14, 600);
       drawBlueprintLabel(ctx, alternateHeight, rightDimX + 10, heightLabelY + 9, 13, 400);
-      drawBlueprintLabel(ctx, standLabel, rightDimX + 10, standLabelY - 9, 14, 600);
-      drawBlueprintLabel(ctx, alternateStand, rightDimX + 10, standLabelY + 9, 13, 400);
+      if (hasStand) {
+        drawArrowLine(ctx, leftDimX, standTopY, leftDimX, baselineY);
+        drawArrowLine(ctx, rightDimX, standTopY, rightDimX, baselineY);
+        drawBlueprintLabel(ctx, standLabel, leftDimX - 10, standLabelY - 9, 14, 600, 'right');
+        drawBlueprintLabel(ctx, alternateStand, leftDimX - 10, standLabelY + 9, 13, 400, 'right');
+        drawBlueprintLabel(ctx, standLabel, rightDimX + 10, standLabelY - 9, 14, 600);
+        drawBlueprintLabel(ctx, alternateStand, rightDimX + 10, standLabelY + 9, 13, 400);
+      }
     }
 
     // =========================================================================
@@ -1848,7 +1831,8 @@
     // 8. NAVIGATION & CONTROL EVENT LISTENERS
     // =========================================================================
     function setHeight(val) {
-      const clamped = Math.max(100, Math.min(220, Math.round(Number(val) || 175)));
+      const { min, max, defaultValue } = el.landingHeightInput;
+      const clamped = Math.max(Number(min), Math.min(Number(max), Math.round(Number(val) || Number(defaultValue))));
       state.humanHeightCm = clamped;
       el.landingHeightInput.value = clamped;
       el.vizHeightInput.value = clamped;
