@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>จำลองขนาดตู้ปลาเทียบสัดส่วนจริง | Aquarium Size Visualization</title>
+  <meta name="description" content="เทียบขนาดตู้ปลาและขาตั้งกับส่วนสูงของคุณ ดูแบบแปลนด้านหน้าและด้านข้าง เลือกหน่วยนิ้วหรือเซนติเมตร และบันทึกภาพ PNG ได้" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans Thai & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    if (window.tailwind) window.tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            blueprint: {
+              paper: '#f4f5f6',
+              ink: '#2d333b',
+              accent: '#0f766e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Hide number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Screen transitions */
+    .screen-view {
+      min-height: 100vh;
+      min-height: 100dvh;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .screen-hidden {
+      display: none !important;
+    }
+
+    /* Lightbox touch canvas container */
+    #lightboxStage {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #lightboxImg {
+      will-change: transform;
+      transform-origin: center center;
+    }
+  </style>
+</head>
+<body class="flex flex-col bg-slate-50 text-slate-800">
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: LANDING / HEIGHT INPUT SCREEN (Mobile-First)                -->
+  <!-- ===================================================================== -->
+  <section id="screenLanding" class="screen-view flex flex-col justify-between gap-4 px-4 py-4 sm:py-6 max-w-md mx-auto w-full">
+
+    <!-- Top Bar: Language Toggle -->
+    <div class="flex items-center justify-end">
+      <div class="inline-flex items-center bg-white border border-slate-200 rounded-full p-1 shadow-xs" role="group" aria-label="Language Switcher">
+        <button type="button" data-lang="th" class="lang-btn px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer">TH</button>
+        <button type="button" data-lang="en" class="lang-btn px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer">EN</button>
+      </div>
+    </div>
+
+    <!-- Center Hero & Input Card -->
+    <div class="flex flex-col items-center text-center">
+
+      <!-- Minimalist Architectural SVG Illustration -->
+      <div class="w-48 h-28 mb-4 flex items-center justify-center">
+        <svg viewBox="0 0 220 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Subtle graph backdrop -->
+          <rect x="6" y="8" width="208" height="104" rx="12" fill="#f4f5f6" stroke="#e2e8f0" stroke-width="1.2" />
+          <path d="M6 34H214M6 60H214M6 86H214M40 8V112M80 8V112M120 8V112M160 8V112M200 8V112" stroke="#e2e5e9" stroke-width="0.8" />
+          <!-- Baseline -->
+          <line x1="18" y1="100" x2="202" y2="100" stroke="#475569" stroke-width="1.4" />
+          <g transform="translate(8.67 0)">
+            <!-- Aquarium Stand -->
+            <rect x="28" y="68" width="96" height="32" fill="#eef0f2" stroke="#334155" stroke-width="1.5" />
+            <line x1="76" y1="71" x2="76" y2="97" stroke="#94a3b8" stroke-width="1.1" />
+            <!-- Aquarium Glass Tank -->
+            <rect x="28" y="40" width="96" height="28" fill="#ffffff" fill-opacity="0.7" stroke="#334155" stroke-width="1.6" />
+            <!-- Waterline -->
+            <path d="M30 46 Q46 43 62 46 T94 46 T122 46" stroke="#0f766e" stroke-width="1.2" stroke-opacity="0.7" />
+            <!-- Minimalist Fish -->
+            <path d="M56 54 C60 51 66 51 70 54 C66 57 60 57 56 54 Z M70 54 L74 51 L74 57 Z" fill="#0f766e" fill-opacity="0.65" />
+            <path d="M92 58 C95 56 99 56 102 58 C99 60 95 60 92 58 Z M92 58 L89 56 L89 60 Z" fill="#475569" fill-opacity="0.6" />
+          </g>
+          <g transform="translate(9.43 0)">
+            <!-- Minimalist Human Figure -->
+            <circle cx="164" cy="30" r="6" fill="#cbd5e1" stroke="#334155" stroke-width="1.4" />
+            <path d="M156 42 C156 38 172 38 172 42 L174 64 L169 64 L168 100 L165 100 L164 72 L163 100 L160 100 L159 64 L154 64 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1.4" stroke-linejoin="round" />
+            <!-- Dashed Height Line -->
+            <line x1="124" y1="24" x2="155" y2="24" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="2 1.2" />
+          </g>
+        </svg>
+      </div>
+
+      <h1 data-i18n="appTitle" class="text-2xl font-bold text-slate-900 tracking-tight leading-snug">
+        จำลองขนาดตู้ปลาเทียบสัดส่วนจริง
+      </h1>
+      <p data-i18n="appSubtitle" class="text-sm text-slate-500 mt-1.5 mb-6 max-w-xs leading-relaxed">
+        กรอกส่วนสูงของคุณเพื่อดูว่าตู้ปลาและขาตั้งมีขนาดเท่าไรเมื่อเทียบกับตัวคุณ
+      </p>
+
+      <!-- Input Card -->
+      <div class="w-full bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-5 text-left">
+
+        <!-- Height Stepper -->
+        <div>
+          <label for="landingHeightInput" data-i18n="yourHeightLabel" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2.5 text-center">
+            ส่วนสูงของคุณ (ซม.)
+          </label>
+          <div class="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              id="landingHeightMinus"
+              class="w-12 h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-2xl font-medium flex items-center justify-center transition cursor-pointer shrink-0"
+              aria-label="Decrease height"
+            >−</button>
+
+            <div class="flex-1 flex items-baseline justify-center border-2 border-slate-200 focus-within:border-teal-600 rounded-xl py-2 px-3 bg-slate-50 focus-within:bg-white transition">
+              <input
+                id="landingHeightInput"
+                type="number"
+                inputmode="numeric"
+                min="100"
+                max="220"
+                value="175"
+                class="w-20 text-center text-3xl font-bold text-slate-900 bg-transparent outline-none"
+              />
+              <span data-i18n="unitCm" class="text-sm font-medium text-slate-400 ml-1">ซม.</span>
+            </div>
+
+            <button
+              type="button"
+              id="landingHeightPlus"
+              class="w-12 h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-2xl font-medium flex items-center justify-center transition cursor-pointer shrink-0"
+              aria-label="Increase height"
+            >+</button>
+          </div>
+        </div>
+
+        <!-- Gender Silhouette Selector -->
+        <div>
+          <span data-i18n="figureLabel" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2 text-center">
+            เลือกหุ่นเทียบสัดส่วน
+          </span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              data-gender="male"
+              class="gender-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="6" r="3" />
+                <path d="M9 21v-7H7v-4a3 3 0 013-3h4a3 3 0 013 3v4h-2v7" />
+              </svg>
+              <span data-i18n="male">ผู้ชาย</span>
+            </button>
+            <button
+              type="button"
+              data-gender="female"
+              class="gender-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="6" r="3" />
+                <path d="M10 21v-5H8l2-6a2 2 0 012-2 2 2 0 012 2l2 6h-2v5" />
+              </svg>
+              <span data-i18n="female">ผู้หญิง</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary CTA -->
+        <button
+          type="button"
+          id="btnStartVisualizer"
+          class="w-full py-3.5 px-5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.98] text-white text-base font-semibold shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <span data-i18n="startCta">เริ่มจำลองขนาดตู้ปลา</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <details class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-xs text-slate-600">
+        <summary data-i18n="guideTitle" class="cursor-pointer font-semibold">วิธีเทียบขนาดตู้ปลากับส่วนสูง</summary>
+        <div class="mt-2 space-y-2 leading-relaxed">
+          <p data-i18n="guideUse">กรอกส่วนสูง เลือกขนาดตู้และความสูงขาตั้ง แล้วดูภาพเทียบด้านหน้าและด้านข้างในสเกลเดียวกัน เลือกหน่วยนิ้วหรือเซนติเมตรและบันทึกภาพ PNG ได้</p>
+          <p data-i18n="guideExample">ตัวอย่าง ตู้ 60 × 20 × 20 นิ้วบนขาตั้งสูง 36 นิ้วจะสูงรวม 56 นิ้ว (142.24 ซม.) จากพื้นถึงขอบบนของตู้</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- Subtle Footer -->
+    <footer class="text-center text-xs text-slate-600">
+      <p data-i18n="landingFooter">ใช้สเกลเดียวกันทั้งภาพ (1 นิ้ว = 2.54 ซม.)</p>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: VISUALIZER SCREEN (Clean, Mobile-First, NO Summary Cards)   -->
+  <!-- ===================================================================== -->
+  <section id="screenVisualizer" class="screen-view screen-hidden flex flex-col">
+
+    <!-- Compact Sticky Top Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-5xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+        <!-- Left: Back Button -->
+        <button
+          type="button"
+          id="btnBackLanding"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 active:scale-95 text-sm font-medium transition cursor-pointer"
+          aria-label="Back"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span data-i18n="back" class="hidden sm:inline">ย้อนกลับ</span>
+        </button>
+
+        <!-- Right: Shuffle Fish, Language Toggle, Download PNG -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Shuffle Fish -->
+          <button
+            type="button"
+            id="btnShuffleFish"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 text-xs font-medium transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-teal-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span data-i18n="shuffleFish">สุ่มปลาใหม่</span>
+          </button>
+
+          <!-- Language Switcher -->
+          <div class="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5" role="group" aria-label="Language Switcher">
+            <button type="button" data-lang="th" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">TH</button>
+            <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">EN</button>
+          </div>
+
+          <!-- Download PNG -->
+          <button
+            type="button"
+            id="btnSavePng"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-95 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+            </svg>
+            <span data-i18n="savePng">บันทึกภาพ</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Visualizer Content -->
+    <main class="flex flex-1 flex-col justify-center gap-4 max-w-5xl w-full mx-auto px-3 sm:px-5 py-3.5 sm:py-5 sm:justify-start">
+
+      <!-- Blueprint Canvas Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-2 sm:p-3">
+        <div class="mb-2 flex items-center justify-end gap-2">
+          <label for="scaleUnit" data-i18n="scaleUnit" class="text-xs font-medium text-slate-600">หน่วยวัด</label>
+          <select id="scaleUnit" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+            <option value="in" data-i18n="unitIn">นิ้ว</option>
+            <option value="cm" data-i18n="unitCm">ซม.</option>
+          </select>
+        </div>
+        <!-- Relative container for Canvas + Top-Right Fullscreen Button -->
+        <div class="relative w-full overflow-hidden rounded-xl border border-slate-200 bg-[#f4f5f6]">
+          <canvas
+            id="blueprintCanvas"
+            class="w-full h-auto block select-none cursor-zoom-in"
+            role="img"
+            aria-label="Aquarium Scale Blueprint"
+          ></canvas>
+
+          <!-- TOP-RIGHT FULLSCREEN BUTTON (Positioned cleanly at top: 10px; right: 10px;) -->
+          <button
+            type="button"
+            id="btnOpenFullscreen"
+            style="top: 10px; right: 10px;"
+            class="absolute z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/75 hover:bg-slate-900/90 active:scale-95 backdrop-blur-sm text-white text-xs font-medium shadow-md border border-white/15 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+            </svg>
+            <span data-i18n="fullscreenBtn">ขยายเต็มจอ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Clean Mobile-Friendly Control Panel (NO Summary Cards) -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+
+        <!-- 1. Tank Size Presets -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 data-i18n="selectTankSize" class="text-xs sm:text-sm font-semibold text-slate-800">
+              เลือกขนาดตู้ปลา (ยาว × กว้าง × สูง)
+            </h2>
+            <span id="currentTankBadge" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-lg">
+              60 × 20 × 20 นิ้ว
+            </span>
+          </div>
+
+          <div id="presetGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Custom Tank Inputs (Shown when Custom is active) -->
+          <div id="customPanel" class="hidden mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="customL" data-i18n="customLength" class="block text-[11px] font-medium text-slate-600 mb-1">ยาว (นิ้ว)</label>
+                <input id="customL" type="number" inputmode="numeric" min="12" max="96" value="60"
+                  class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 text-center focus:ring-2 focus:ring-teal-500 outline-none" />
+              </div>
+              <div>
+                <label for="customW" data-i18n="customWidth" class="block text-[11px] font-medium text-slate-600 mb-1">กว้าง (นิ้ว)</label>
+                <input id="customW" type="number" inputmode="numeric" min="8" max="48" value="20"
+                  class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 text-center focus:ring-2 focus:ring-teal-500 outline-none" />
+              </div>
+              <div>
+                <label for="customH" data-i18n="customHeight" class="block text-[11px] font-medium text-slate-600 mb-1">สูง (นิ้ว)</label>
+                <input id="customH" type="number" inputmode="numeric" min="8" max="48" value="20"
+                  class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-800 text-center focus:ring-2 focus:ring-teal-500 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Compact Inline Adjustment Row (Person Height + Gender & Stand Height) -->
+        <div class="pt-3.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+          <!-- Person Height + Gender -->
+          <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+            <div class="flex flex-col">
+              <span data-i18n="personHeightShort" class="text-[11px] font-semibold text-slate-500">ส่วนสูงคน</span>
+              <!-- Mini Gender Switch -->
+              <div class="inline-flex items-center gap-1 mt-1">
+                <button type="button" data-gender="male" class="mini-gender-btn px-2 py-0.5 rounded-md text-[11px] font-semibold transition cursor-pointer">
+                  <span data-i18n="maleShort">ชาย</span>
+                </button>
+                <button type="button" data-gender="female" class="mini-gender-btn px-2 py-0.5 rounded-md text-[11px] font-semibold transition cursor-pointer">
+                  <span data-i18n="femaleShort">หญิง</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="vizHeightMinus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold flex items-center justify-center cursor-pointer">−</button>
+              <div class="flex items-baseline bg-white border border-slate-200 rounded-lg px-2 py-1">
+                <input id="vizHeightInput" type="number" inputmode="numeric" min="100" max="220" value="175"
+                  class="w-11 text-center text-sm font-bold text-slate-800 bg-transparent outline-none" />
+                <span data-i18n="unitCm" class="text-[11px] text-slate-400">ซม.</span>
+              </div>
+              <button type="button" id="vizHeightPlus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold flex items-center justify-center cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <!-- Stand Height -->
+          <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+            <div class="flex flex-col">
+              <span data-i18n="standHeightShort" class="text-[11px] font-semibold text-slate-500">ความสูงขาตู้</span>
+              <span id="standUnitHint" class="text-[11px] text-slate-400 mt-1">≈ 91 ซม.</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="standMinus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold flex items-center justify-center cursor-pointer">−</button>
+              <div class="flex items-baseline bg-white border border-slate-200 rounded-lg px-2 py-1">
+                <input id="standInput" type="number" inputmode="numeric" min="20" max="48" value="36"
+                  class="w-14 text-center text-sm font-bold text-slate-800 bg-transparent outline-none" />
+                <span id="standUnit" class="text-[11px] text-slate-400">นิ้ว</span>
+              </div>
+              <button type="button" id="standPlus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 active:scale-95 text-slate-700 font-bold flex items-center justify-center cursor-pointer">+</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <footer class="shrink-0 px-3 pb-4 pt-1 text-center text-xs font-medium text-slate-500 sm:pb-5">
+      Pipat Khambun
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FULLSCREEN INTERACTIVE LIGHTBOX VIEWER                                -->
+  <!-- ===================================================================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 backdrop-blur-sm">
+    <!-- Top Floating Bar -->
+    <div class="flex items-center justify-between px-3 sm:px-5 py-3 text-white z-20">
+      <div class="text-xs sm:text-sm font-medium text-slate-300 truncate pr-2" id="lightboxTitle">
+        60 × 20 × 20 นิ้ว
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="lbSavePng"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-xs font-semibold transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+          </svg>
+          <span data-i18n="savePng">บันทึกภาพ</span>
+        </button>
+        <button
+          type="button"
+          id="lbClose"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white flex items-center justify-center text-lg font-semibold transition cursor-pointer"
+          aria-label="Close"
+        >✕</button>
+      </div>
+    </div>
+
+    <!-- Interactive Pan & Zoom Stage -->
+    <div id="lightboxStage" class="flex-1 relative overflow-hidden flex items-center justify-center">
+      <img id="lightboxImg" src="" alt="Fullscreen Blueprint" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl pointer-events-none" draggable="false" />
+    </div>
+
+    <!-- Bottom Floating Toolbar -->
+    <div class="pb-5 pt-2 px-3 flex justify-center z-20">
+      <div class="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-slate-900/90 border border-white/15 rounded-2xl px-2.5 py-2 shadow-xl text-white">
+        <button type="button" id="lbZoomOut" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-base font-bold flex items-center justify-center cursor-pointer" aria-label="Zoom Out">−</button>
+        <span id="lbZoomPercent" class="text-xs font-semibold w-12 text-center tabular-nums text-slate-200">100%</span>
+        <button type="button" id="lbZoomIn" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-base font-bold flex items-center justify-center cursor-pointer" aria-label="Zoom In">+</button>
+
+        <div class="w-px h-5 bg-white/15 mx-0.5"></div>
+
+        <!-- Rotate 90° Landscape -->
+        <button type="button" id="lbRotate" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-medium transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span data-i18n="rotate90">หมุนแนวนอน</span>
+        </button>
+
+        <!-- Reset View -->
+        <button type="button" id="lbReset" class="px-3 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-medium transition cursor-pointer">
+          <span data-i18n="resetView">รีเซ็ต</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg">
+    <svg class="w-4 h-4 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMsg">บันทึกภาพเรียบร้อยแล้ว</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INTERNATIONALIZATION (TH / EN)
+    // =========================================================================
+    const I18N = {
+      th: {
+        pageTitle: 'จำลองขนาดตู้ปลาเทียบสัดส่วนจริง | Aquarium Size Visualization',
+        pageDescription: 'เทียบขนาดตู้ปลาและขาตั้งกับส่วนสูงของคุณ ดูแบบแปลนด้านหน้าและด้านข้าง เลือกหน่วยนิ้วหรือเซนติเมตร และบันทึกภาพ PNG ได้',
+        previewAlt: 'แบบแปลนตู้ปลาด้านหน้าและด้านข้างเทียบกับคนสูง 175 ซม.',
+        appTitle: 'จำลองขนาดตู้ปลาเทียบสัดส่วนจริง',
+        appSubtitle: 'กรอกส่วนสูงของคุณเพื่อดูว่าตู้ปลาและขาตั้งมีขนาดเท่าไรเมื่อเทียบกับตัวคุณ',
+        yourHeightLabel: 'ส่วนสูงของคุณ (ซม.)',
+        figureLabel: 'เลือกหุ่นเทียบสัดส่วน',
+        male: 'ผู้ชาย',
+        female: 'ผู้หญิง',
+        maleShort: 'ชาย',
+        femaleShort: 'หญิง',
+        startCta: 'เริ่มจำลองขนาดตู้ปลา',
+        landingFooter: 'ใช้สเกลเดียวกันทั้งภาพ (1 นิ้ว = 2.54 ซม.)',
+        guideTitle: 'วิธีเทียบขนาดตู้ปลากับส่วนสูง',
+        guideUse: 'กรอกส่วนสูง เลือกขนาดตู้และความสูงขาตั้ง แล้วดูภาพเทียบด้านหน้าและด้านข้างในสเกลเดียวกัน เลือกหน่วยนิ้วหรือเซนติเมตรและบันทึกภาพ PNG ได้',
+        guideExample: 'ตัวอย่าง ตู้ 60 × 20 × 20 นิ้วบนขาตั้งสูง 36 นิ้วจะสูงรวม 56 นิ้ว (142.24 ซม.) จากพื้นถึงขอบบนของตู้',
+        back: 'ย้อนกลับ',
+        shuffleFish: 'สุ่มปลาใหม่',
+        savePng: 'บันทึกภาพ',
+        fullscreenBtn: 'ขยายเต็มจอ',
+        scaleUnit: 'หน่วยวัด',
+        selectTankSize: 'เลือกขนาดตู้ปลา (ยาว × กว้าง × สูง)',
+        customBtn: 'กำหนดเอง',
+        customSub: 'ระบุขนาด ({unit})',
+        customLength: 'ยาว ({unit})',
+        customWidth: 'กว้าง ({unit})',
+        customHeight: 'สูง ({unit})',
+        personHeightShort: 'ส่วนสูงคน',
+        standHeightShort: 'ความสูงขาตู้',
+        unitCm: 'ซม.',
+        unitIn: 'นิ้ว',
+        rotate90: 'หมุนแนวนอน',
+        resetView: 'รีเซ็ต',
+        toastSaved: 'บันทึกภาพ PNG เรียบร้อยแล้ว',
+        toastShuffled: 'สุ่มฝูงปลาใหม่แล้ว',
+      },
+      en: {
+        pageTitle: 'Aquarium Size Visualization | Compare a Fish Tank to Your Height',
+        pageDescription: 'Compare a fish tank and stand to your height. View front and side blueprints, switch between inches and centimeters, and save a PNG.',
+        previewAlt: 'Front and side views of a fish tank and stand next to a 175 cm person.',
+        appTitle: 'How Big Is a Fish Tank Compared to You?',
+        appSubtitle: 'Enter your height to see how a fish tank and its stand measure up next to you.',
+        yourHeightLabel: 'Your Height (cm)',
+        figureLabel: 'Reference Figure',
+        male: 'Male',
+        female: 'Female',
+        maleShort: 'Male',
+        femaleShort: 'Female',
+        startCta: 'Start Visualizing',
+        landingFooter: 'Drawn to the same scale (1 in = 2.54 cm)',
+        guideTitle: 'How to compare a fish tank to your height',
+        guideUse: 'Enter your height, then choose a tank size and stand height. This aquarium tank size visualizer shows front and side views at the same scale. You can switch between inches and centimeters and save a PNG.',
+        guideExample: 'A 60 × 20 × 20 inch tank on a 36 inch stand reaches 56 inches (142.24 cm) from the floor to the top of the tank.',
+        back: 'Back',
+        shuffleFish: 'Shuffle Fish',
+        savePng: 'Save PNG',
+        fullscreenBtn: 'Fullscreen',
+        scaleUnit: 'Units',
+        selectTankSize: 'Select Tank Size (L × W × H)',
+        customBtn: 'Custom',
+        customSub: 'Enter size ({unit})',
+        customLength: 'Length ({unit})',
+        customWidth: 'Width ({unit})',
+        customHeight: 'Height ({unit})',
+        personHeightShort: 'Person Height',
+        standHeightShort: 'Stand Height',
+        unitCm: 'cm',
+        unitIn: 'in',
+        rotate90: 'Rotate 90°',
+        resetView: 'Reset',
+        toastSaved: 'Saved blueprint PNG successfully',
+        toastShuffled: 'Fish school shuffled',
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & PRESETS
+    // =========================================================================
+    const PRESETS = [
+      { id: '24', l: 24, w: 12, h: 12 },
+      { id: '30', l: 30, w: 16, h: 18 },
+      { id: '36', l: 36, w: 18, h: 18 },
+      { id: '48', l: 48, w: 20, h: 20 },
+      { id: '60', l: 60, w: 20, h: 20 },
+    ];
+
+    const INCH_IN_CM = 2.54;
+    const SIZE_INPUTS = {
+      tankL: { id: 'customL', min: 12, max: 96, fallback: 24 },
+      tankW: { id: 'customW', min: 8, max: 48, fallback: 12 },
+      tankH: { id: 'customH', min: 8, max: 48, fallback: 12 },
+      standH: { id: 'standInput', min: 20, max: 48, fallback: 36 },
+    };
+
+    const state = {
+      lang: document.documentElement.dataset.pageLang
+        || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Bangkok' ? 'th' : 'en'),
+      unit: 'in',          // 'in' | 'cm'
+      screen: 'landing',   // 'landing' | 'visualizer'
+      humanHeightCm: 175,
+      gender: 'male',      // 'male' | 'female'
+      selectedPresetId: '60',
+      tankL: 60,           // inches
+      tankW: 20,           // inches
+      tankH: 20,           // inches
+      standH: 36,          // inches
+      fishSeed: Math.floor(Math.random() * 100000),
+    };
+
+    const inchToCmExact = (inch) => inch * INCH_IN_CM;
+    const inchToCm = (inch) => Math.round(inchToCmExact(inch));
+    const t = (key) => I18N[state.lang][key] || key;
+    const otherUnit = () => state.unit === 'in' ? 'cm' : 'in';
+    const unitLabel = (unit = state.unit) => t(unit === 'cm' ? 'unitCm' : 'unitIn');
+    const cmPerUnit = () => state.unit === 'cm' ? 1 : INCH_IN_CM;
+
+    function sizeInUnit(inches, unit = state.unit) {
+      const size = unit === 'cm' ? inchToCmExact(inches) : inches;
+      return Number(size.toFixed(2));
+    }
+
+    function formatDimensions(sizes, unit = state.unit) {
+      const values = sizes.map((size) => unit === 'cm' && state.unit === 'in'
+        ? inchToCm(size)
+        : sizeInUnit(size, unit));
+      return `${values.join(' × ')} ${unitLabel(unit)}`;
+    }
+
+    // Seeded PRNG (Mulberry32) so fish stay consistent across resizing/language changes
+    function createRng(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let r = Math.imul(a ^ (a >>> 15), 1 | a);
+        r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // =========================================================================
+    // 3. DOM REFERENCES
+    // =========================================================================
+    const el = {
+      screenLanding: document.getElementById('screenLanding'),
+      screenVisualizer: document.getElementById('screenVisualizer'),
+      landingHeightInput: document.getElementById('landingHeightInput'),
+      landingHeightMinus: document.getElementById('landingHeightMinus'),
+      landingHeightPlus: document.getElementById('landingHeightPlus'),
+      btnStartVisualizer: document.getElementById('btnStartVisualizer'),
+      btnBackLanding: document.getElementById('btnBackLanding'),
+      btnShuffleFish: document.getElementById('btnShuffleFish'),
+      btnSavePng: document.getElementById('btnSavePng'),
+      btnOpenFullscreen: document.getElementById('btnOpenFullscreen'),
+      scaleUnit: document.getElementById('scaleUnit'),
+      blueprintCanvas: document.getElementById('blueprintCanvas'),
+      presetGrid: document.getElementById('presetGrid'),
+      currentTankBadge: document.getElementById('currentTankBadge'),
+      customPanel: document.getElementById('customPanel'),
+      customL: document.getElementById('customL'),
+      customW: document.getElementById('customW'),
+      customH: document.getElementById('customH'),
+      vizHeightInput: document.getElementById('vizHeightInput'),
+      vizHeightMinus: document.getElementById('vizHeightMinus'),
+      vizHeightPlus: document.getElementById('vizHeightPlus'),
+      standInput: document.getElementById('standInput'),
+      standMinus: document.getElementById('standMinus'),
+      standPlus: document.getElementById('standPlus'),
+      standUnit: document.getElementById('standUnit'),
+      standUnitHint: document.getElementById('standUnitHint'),
+      // Lightbox
+      lightboxModal: document.getElementById('lightboxModal'),
+      lightboxStage: document.getElementById('lightboxStage'),
+      lightboxImg: document.getElementById('lightboxImg'),
+      lightboxTitle: document.getElementById('lightboxTitle'),
+      lbClose: document.getElementById('lbClose'),
+      lbSavePng: document.getElementById('lbSavePng'),
+      lbZoomIn: document.getElementById('lbZoomIn'),
+      lbZoomOut: document.getElementById('lbZoomOut'),
+      lbZoomPercent: document.getElementById('lbZoomPercent'),
+      lbRotate: document.getElementById('lbRotate'),
+      lbReset: document.getElementById('lbReset'),
+      // Toast
+      toast: document.getElementById('toast'),
+      toastMsg: document.getElementById('toastMsg'),
+    };
+
+    // =========================================================================
+    // 4. UI UPDATES & TRANSLATIONS
+    // =========================================================================
+    function showToast(msg) {
+      el.toastMsg.textContent = msg;
+      el.toast.classList.remove('hidden');
+      el.toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.toast.classList.add('hidden');
+        el.toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = state.lang;
+      document.title = t('pageTitle');
+      document.querySelector('meta[name="description"]').content = t('pageDescription');
+      document.querySelectorAll('[data-i18n]').forEach((node) => {
+        const key = node.getAttribute('data-i18n');
+        if (I18N[state.lang][key]) {
+          node.textContent = t(key).replace('{unit}', unitLabel());
+        }
+      });
+
+      // Highlight active language buttons
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const active = btn.dataset.lang === state.lang;
+        btn.classList.toggle('bg-teal-700', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('hover:text-slate-900', !active);
+      });
+
+      updateDynamicLabels();
+      renderPresets();
+      if (state.screen === 'visualizer') {
+        renderBlueprint();
+      }
+    }
+
+    function updateGenderButtons() {
+      document.querySelectorAll('.gender-btn').forEach((btn) => {
+        const active = btn.dataset.gender === state.gender;
+        btn.className = `gender-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition cursor-pointer ${
+          active
+            ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600/20'
+            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+        }`;
+      });
+      document.querySelectorAll('.mini-gender-btn').forEach((btn) => {
+        const active = btn.dataset.gender === state.gender;
+        btn.className = `mini-gender-btn px-2 py-0.5 rounded-md text-[11px] font-semibold transition cursor-pointer ${
+          active
+            ? 'bg-teal-700 text-white'
+            : 'bg-slate-200/80 text-slate-600 hover:bg-slate-300/80'
+        }`;
+      });
+    }
+
+    function updateDynamicLabels() {
+      const tankSize = formatDimensions([state.tankL, state.tankW, state.tankH]);
+      el.currentTankBadge.textContent = tankSize;
+      el.standUnit.textContent = unitLabel();
+      el.standUnitHint.textContent = `≈ ${formatDimensions([state.standH], otherUnit())}`;
+      el.lightboxTitle.textContent = `${tankSize} (${state.humanHeightCm} ${t('unitCm')})`;
+    }
+
+    function updateSizeInputs() {
+      Object.entries(SIZE_INPUTS).forEach(([key, { id, min, max }]) => {
+        const input = el[id];
+        input.min = sizeInUnit(min);
+        input.max = sizeInUnit(max);
+        input.step = 'any';
+        input.inputMode = state.unit === 'cm' ? 'decimal' : 'numeric';
+        input.value = sizeInUnit(state[key]);
+      });
+    }
+
+    function readSizeInput(key) {
+      const { id, fallback } = SIZE_INPUTS[key];
+      const value = Number(el[id].value);
+      if (!Number.isFinite(value) || value === 0) return fallback;
+      // Keep the exact measurement when a rounded conversion is left unchanged.
+      if (value === sizeInUnit(state[key])) return state[key];
+      return state.unit === 'cm' ? Number(value.toFixed(2)) / INCH_IN_CM : Math.round(value);
+    }
+
+    function clampSize(key, inches) {
+      const { min, max } = SIZE_INPUTS[key];
+      return Math.max(min, Math.min(max, inches));
+    }
+
+    function renderPresets() {
+      const presetButtons = PRESETS.map((p) => {
+        const active = state.selectedPresetId === p.id;
+        return `
+          <button
+            type="button"
+            data-preset-id="${p.id}"
+            class="preset-btn flex flex-col items-start px-3 py-2.5 rounded-xl border text-left transition cursor-pointer ${
+              active
+                ? 'border-teal-600 bg-teal-50/90 text-teal-900 ring-1 ring-teal-600/25'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+            }"
+          >
+            <span class="text-xs sm:text-sm font-bold">${formatDimensions([p.l, p.w, p.h])}</span>
+            <span class="text-[11px] ${active ? 'text-teal-700' : 'text-slate-400'}">${formatDimensions([p.l, p.w, p.h], otherUnit())}</span>
+          </button>
+        `;
+      }).join('');
+
+      const isCustom = state.selectedPresetId === 'custom';
+      const customButton = `
+        <button
+          type="button"
+          data-preset-id="custom"
+          class="preset-btn flex flex-col items-start px-3 py-2.5 rounded-xl border border-dashed text-left transition cursor-pointer ${
+            isCustom
+              ? 'border-teal-600 bg-teal-50/90 text-teal-900 ring-1 ring-teal-600/25'
+              : 'border-slate-300 bg-white text-slate-600 hover:border-teal-500 hover:text-teal-700'
+          }"
+        >
+          <span class="text-xs sm:text-sm font-bold">+ ${t('customBtn')}</span>
+          <span class="text-[11px] ${isCustom ? 'text-teal-700' : 'text-slate-400'}">${t('customSub').replace('{unit}', unitLabel())}</span>
+        </button>
+      `;
+
+      el.presetGrid.innerHTML = presetButtons + customButton;
+      el.customPanel.classList.toggle('hidden', !isCustom);
+
+      el.presetGrid.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.presetId;
+          if (id === 'custom') {
+            state.selectedPresetId = 'custom';
+          } else {
+            const found = PRESETS.find((x) => x.id === id);
+            if (!found) return;
+            state.selectedPresetId = found.id;
+            state.tankL = found.l;
+            state.tankW = found.w;
+            state.tankH = found.h;
+          }
+          updateSizeInputs();
+          updateDynamicLabels();
+          renderPresets();
+          renderBlueprint();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. ARCHITECTURAL CANVAS 2D RENDERER (2x HiDPI, TRUE 1:1, 4 EQUAL GAPS)
+    // =========================================================================
+    const CANVAS_W = 1280;
+    const CANVAS_H = 740;
+    const DPR = 2; // Crisp 2x HiDPI export & display
+
+    function drawArrowLine(ctx, x1, y1, x2, y2, headLen = 7) {
+      ctx.save();
+      ctx.strokeStyle = '#2d333b';
+      ctx.fillStyle = '#2d333b';
+      ctx.lineWidth = 1.35;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      // Start arrowhead
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + headLen * Math.cos(angle - Math.PI / 6), y1 + headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x1 + headLen * Math.cos(angle + Math.PI / 6), y1 + headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // End arrowhead
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawHumanFigure(ctx, gender, heightCm, centerX, baselineY, pxPerCm) {
+      // Normalized anatomical drawing (175 model units tall, origin at feet center)
+      const s = (heightCm * pxPerCm) / 175;
+      ctx.save();
+      ctx.translate(centerX, baselineY);
+      ctx.scale(s, s);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = Math.max(1.0, 1.4 / s);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      if (gender === 'male') {
+        // Shoes
+        ctx.fillStyle = '#aeb5bf';
+        ctx.beginPath();
+        ctx.moveTo(-12.5, -6); ctx.lineTo(-15, -2.5); ctx.quadraticCurveTo(-15.8, 0, -12, 0);
+        ctx.lineTo(-5.5, 0); ctx.quadraticCurveTo(-4, 0, -4.5, -6); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(12.5, -6); ctx.lineTo(15, -2.5); ctx.quadraticCurveTo(15.8, 0, 12, 0);
+        ctx.lineTo(5.5, 0); ctx.quadraticCurveTo(4, 0, 4.5, -6); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Trousers
+        ctx.fillStyle = '#c5cbd3';
+        ctx.beginPath();
+        ctx.moveTo(-13, -96); ctx.lineTo(13, -96); ctx.lineTo(14.5, -78); ctx.lineTo(12.5, -6);
+        ctx.lineTo(4.5, -6); ctx.lineTo(1.5, -72); ctx.lineTo(0, -76); ctx.lineTo(-1.5, -72);
+        ctx.lineTo(-4.5, -6); ctx.lineTo(-12.5, -6); ctx.lineTo(-14.5, -78); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Belt
+        ctx.fillStyle = '#a6aeb8';
+        ctx.fillRect(-13.2, -98.5, 26.4, 4);
+        ctx.strokeRect(-13.2, -98.5, 26.4, 4);
+
+        // Shirt & Arms
+        ctx.fillStyle = '#c5cbd3';
+        ctx.beginPath();
+        ctx.moveTo(-4.5, -147); ctx.lineTo(-17.5, -142);
+        ctx.bezierCurveTo(-20.5, -140.5, -21.5, -137, -22, -132);
+        ctx.lineTo(-24.5, -106); ctx.lineTo(-24, -84); ctx.lineTo(-17.5, -84);
+        ctx.lineTo(-16, -106); ctx.lineTo(-14.5, -124); ctx.lineTo(-13.2, -98.5);
+        ctx.lineTo(13.2, -98.5); ctx.lineTo(14.5, -124); ctx.lineTo(16, -106);
+        ctx.lineTo(17.5, -84); ctx.lineTo(24, -84); ctx.lineTo(24.5, -106);
+        ctx.lineTo(22, -132); ctx.bezierCurveTo(21.5, -137, 20.5, -140.5, 17.5, -142);
+        ctx.lineTo(4.5, -147); ctx.lineTo(0, -140); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Hands
+        ctx.beginPath();
+        ctx.moveTo(-23.5, -84); ctx.lineTo(-24.5, -76); ctx.quadraticCurveTo(-24, -71.5, -21, -72);
+        ctx.lineTo(-19, -75); ctx.lineTo(-17.5, -84); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(23.5, -84); ctx.lineTo(24.5, -76); ctx.quadraticCurveTo(24, -71.5, 21, -72);
+        ctx.lineTo(19, -75); ctx.lineTo(17.5, -84); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Collar & placket
+        ctx.beginPath();
+        ctx.moveTo(-5.5, -147.5); ctx.lineTo(-3.5, -140); ctx.lineTo(0, -142.5);
+        ctx.lineTo(3.5, -140); ctx.lineTo(5.5, -147.5);
+        ctx.moveTo(0, -142.5); ctx.lineTo(0, -98.5);
+        ctx.stroke();
+
+        // Neck
+        ctx.beginPath();
+        ctx.moveTo(-4.5, -153); ctx.lineTo(-4.5, -146); ctx.lineTo(0, -142);
+        ctx.lineTo(4.5, -146); ctx.lineTo(4.5, -153); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Head
+        ctx.beginPath();
+        ctx.moveTo(-7.5, -166);
+        ctx.bezierCurveTo(-8.5, -171, -4.5, -175, 0, -175);
+        ctx.bezierCurveTo(4.5, -175, 8.5, -171, 7.5, -166);
+        ctx.bezierCurveTo(8.5, -163, 7.5, -159, 6.2, -158);
+        ctx.bezierCurveTo(5.5, -154, 3, -152, 0, -152);
+        ctx.bezierCurveTo(-3, -152, -5.5, -154, -6.2, -158);
+        ctx.bezierCurveTo(-7.5, -159, -8.5, -163, -7.5, -166);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Hair cap
+        ctx.fillStyle = '#9ca3af';
+        ctx.beginPath();
+        ctx.moveTo(-7.2, -166);
+        ctx.quadraticCurveTo(0, -171, 7.2, -166);
+        ctx.bezierCurveTo(8, -170, 5.5, -175, 0, -175);
+        ctx.bezierCurveTo(-5.5, -175, -8, -170, -7.2, -166);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else {
+        // Female silhouette: Shoes
+        ctx.fillStyle = '#aeb5bf';
+        ctx.beginPath();
+        ctx.moveTo(-9.5, -5.5); ctx.lineTo(-11.5, -2); ctx.quadraticCurveTo(-11.5, 0, -8.5, 0);
+        ctx.lineTo(-4, 0); ctx.lineTo(-3.5, -5.5); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(9.5, -5.5); ctx.lineTo(11.5, -2); ctx.quadraticCurveTo(11.5, 0, 8.5, 0);
+        ctx.lineTo(4, 0); ctx.lineTo(3.5, -5.5); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Trousers / Legs
+        ctx.fillStyle = '#c5cbd3';
+        ctx.beginPath();
+        ctx.moveTo(-11.5, -102); ctx.lineTo(11.5, -102);
+        ctx.quadraticCurveTo(14, -90, 13, -76); ctx.lineTo(9.5, -5.5); ctx.lineTo(3.5, -5.5);
+        ctx.lineTo(1, -74); ctx.lineTo(0, -78); ctx.lineTo(-1, -74);
+        ctx.lineTo(-3.5, -5.5); ctx.lineTo(-9.5, -5.5); ctx.lineTo(-13, -76);
+        ctx.quadraticCurveTo(-14, -90, -11.5, -102); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Blouse & Arms
+        ctx.beginPath();
+        ctx.moveTo(-3.5, -147); ctx.lineTo(-14.5, -143);
+        ctx.bezierCurveTo(-17, -141.5, -18, -138, -18.5, -133);
+        ctx.lineTo(-21, -108); ctx.lineTo(-20.5, -86); ctx.lineTo(-15.5, -86);
+        ctx.lineTo(-14, -108); ctx.lineTo(-12.5, -124); ctx.lineTo(-10.5, -102);
+        ctx.lineTo(10.5, -102); ctx.lineTo(12.5, -124); ctx.lineTo(14, -108);
+        ctx.lineTo(15.5, -86); ctx.lineTo(20.5, -86); ctx.lineTo(21, -108);
+        ctx.lineTo(18.5, -133); ctx.bezierCurveTo(18, -138, 17, -141.5, 14.5, -143);
+        ctx.lineTo(3.5, -147); ctx.lineTo(0, -141); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Hands
+        ctx.beginPath();
+        ctx.moveTo(-20, -86); ctx.lineTo(-21, -78); ctx.quadraticCurveTo(-20, -74, -18, -74.5);
+        ctx.lineTo(-15.5, -86); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(20, -86); ctx.lineTo(21, -78); ctx.quadraticCurveTo(20, -74, 18, -74.5);
+        ctx.lineTo(15.5, -86); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Back Hair
+        ctx.fillStyle = '#9ca3af';
+        ctx.beginPath();
+        ctx.moveTo(-9, -166);
+        ctx.bezierCurveTo(-10, -172, -5, -175, 0, -175);
+        ctx.bezierCurveTo(5, -175, 10, -172, 9, -166);
+        ctx.lineTo(10.5, -150); ctx.quadraticCurveTo(8, -148, 5.5, -150);
+        ctx.lineTo(-5.5, -150); ctx.quadraticCurveTo(-8, -148, -10.5, -150);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Neck & Face
+        ctx.fillStyle = '#c5cbd3';
+        ctx.beginPath();
+        ctx.moveTo(-3.5, -154.5); ctx.lineTo(-3.5, -147); ctx.lineTo(0, -143);
+        ctx.lineTo(3.5, -147); ctx.lineTo(3.5, -154.5); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(0, -163.5, 6.5, 9.2, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawAquascapeAndFish(ctx, x, y, w, h, isSideView, rng) {
+      ctx.save();
+      // Clip inside tank glass
+      ctx.beginPath();
+      ctx.rect(x + 3, y + 3, w - 6, h - 6);
+      ctx.clip();
+
+      const waterTop = y + Math.max(8, h * 0.12);
+      const floorY = y + h - 3;
+
+      // Subtle water fill gradient
+      const waterGrad = ctx.createLinearGradient(0, waterTop, 0, floorY);
+      waterGrad.addColorStop(0, 'rgba(203, 213, 225, 0.44)');
+      waterGrad.addColorStop(1, 'rgba(148, 163, 184, 0.24)');
+
+      // Wavy water surface
+      const segs = Math.max(2, Math.round(w / 68));
+      const segW = (w - 6) / segs;
+      ctx.beginPath();
+      ctx.moveTo(x + 3, waterTop);
+      for (let i = 0; i < segs; i++) {
+        const sx = x + 3 + i * segW;
+        const ex = sx + segW;
+        const mx = (sx + ex) / 2;
+        const amp = i % 2 === 0 ? -2.6 : 2.6;
+        ctx.quadraticCurveTo(mx, waterTop + amp, ex, waterTop);
+      }
+      ctx.lineTo(x + w - 3, floorY);
+      ctx.lineTo(x + 3, floorY);
+      ctx.closePath();
+      ctx.fillStyle = waterGrad;
+      ctx.fill();
+
+      // Water surface line
+      ctx.beginPath();
+      ctx.moveTo(x + 3, waterTop);
+      for (let i = 0; i < segs; i++) {
+        const sx = x + 3 + i * segW;
+        const ex = sx + segW;
+        const mx = (sx + ex) / 2;
+        const amp = i % 2 === 0 ? -2.6 : 2.6;
+        ctx.quadraticCurveTo(mx, waterTop + amp, ex, waterTop);
+      }
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // Subtle substrate contour
+      ctx.beginPath();
+      ctx.moveTo(x + 3, floorY);
+      ctx.quadraticCurveTo(x + w * 0.3, floorY - 7, x + w * 0.58, floorY - 2);
+      ctx.quadraticCurveTo(x + w * 0.82, floorY + 1, x + w - 3, floorY - 5);
+      ctx.lineTo(x + w - 3, floorY + 2);
+      ctx.lineTo(x + 3, floorY + 2);
+      ctx.closePath();
+      ctx.fillStyle = '#d4dbe2';
+      ctx.fill();
+      ctx.strokeStyle = '#8b95a1';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Sketched Aquatic Plants & Rocks
+      const plantScale = Math.min(1.0, Math.max(0.5, h / 145));
+      const drawCluster = (cx) => {
+        ctx.save();
+        ctx.translate(cx, floorY - 1);
+        ctx.scale(plantScale, plantScale);
+
+        // Stones
+        ctx.fillStyle = '#cbd3dc';
+        ctx.strokeStyle = '#64707d';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-16, 0); ctx.bezierCurveTo(-13, -9, -1, -11, 9, -6);
+        ctx.quadraticCurveTo(17, -2, 15, 0); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Plant blades
+        ctx.strokeStyle = '#5c6672';
+        ctx.lineWidth = 1.15;
+        ctx.lineCap = 'round';
+        const blades = [
+          [-6, -4, -18, -42],
+          [-3, -5, -10, -58],
+          [0, -5, 2, -52],
+          [3, -4, 15, -40],
+          [6, -3, 22, -26],
+          [-11, -3, -24, -22],
+        ];
+        blades.forEach(([x0, y0, x1, y1]) => {
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo((x0 + x1) * 0.5, (y0 + y1) * 0.65, x1, y1);
+          ctx.stroke();
+        });
+        ctx.restore();
+      };
+
+      if (isSideView) {
+        drawCluster(x + w * 0.5);
+      } else {
+        drawCluster(x + Math.min(w * 0.17, 72));
+        if (w > 130) {
+          drawCluster(x + w - Math.min(w * 0.18, 76));
+        }
+      }
+
+      // Randomized Architectural Line-Art Fish
+      const drawFish = (fx, fy, size, dir, type) => {
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.scale(dir, 1);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.05;
+        ctx.lineJoin = 'round';
+
+        if (type === 'angel') {
+          // Delicate Angelfish silhouette
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.beginPath();
+          ctx.moveTo(size * 0.8, 0);
+          ctx.lineTo(-size * 0.2, -size * 1.15);
+          ctx.lineTo(-size * 0.55, -size * 0.25);
+          ctx.lineTo(-size * 0.95, -size * 0.45);
+          ctx.lineTo(-size * 0.72, 0);
+          ctx.lineTo(-size * 0.95, size * 0.45);
+          ctx.lineTo(-size * 0.55, size * 0.25);
+          ctx.lineTo(-size * 0.2, size * 1.15);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          // Vertical stripes
+          ctx.beginPath();
+          ctx.moveTo(size * 0.15, -size * 0.55); ctx.lineTo(size * 0.15, size * 0.55);
+          ctx.moveTo(-size * 0.2, -size * 0.7); ctx.lineTo(-size * 0.2, size * 0.7);
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+          ctx.stroke();
+        } else if (type === 'ornamental') {
+          // Mid-size ornamental fish
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(size, 0);
+          ctx.quadraticCurveTo(size * 0.2, -size * 0.55, -size * 0.6, -size * 0.12);
+          ctx.lineTo(-size * 1.05, -size * 0.42);
+          ctx.lineTo(-size * 0.85, 0);
+          ctx.lineTo(-size * 1.05, size * 0.42);
+          ctx.lineTo(-size * 0.6, size * 0.12);
+          ctx.quadraticCurveTo(size * 0.2, size * 0.55, size, 0);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        } else {
+          // Small schooling fish (tetra/rasbora)
+          ctx.fillStyle = 'rgba(71, 85, 105, 0.42)';
+          ctx.beginPath();
+          ctx.moveTo(size * 0.85, 0);
+          ctx.quadraticCurveTo(0, -size * 0.36, -size * 0.65, 0);
+          ctx.lineTo(-size * 1.05, -size * 0.3);
+          ctx.lineTo(-size * 0.9, 0);
+          ctx.lineTo(-size * 1.05, size * 0.3);
+          ctx.lineTo(-size * 0.65, 0);
+          ctx.quadraticCurveTo(0, size * 0.36, size * 0.85, 0);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        }
+
+        // Tiny eye dot
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(size * 0.45, -size * 0.08, Math.max(0.8, size * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const swimTop = waterTop + Math.max(10, h * 0.12);
+      const swimBottom = floorY - Math.max(14, h * 0.18);
+      const swimH = Math.max(12, swimBottom - swimTop);
+
+      if (isSideView) {
+        const count = Math.max(2, Math.min(4, Math.round(w / 32)));
+        for (let i = 0; i < count; i++) {
+          const fx = x + 16 + rng() * Math.max(8, w - 32);
+          const fy = swimTop + rng() * swimH;
+          const dir = rng() > 0.5 ? 1 : -1;
+          const type = i === 0 && h > 95 ? 'angel' : (rng() > 0.45 ? 'school' : 'ornamental');
+          const size = type === 'school' ? 5.5 + rng() * 2.5 : 8.5 + rng() * 3;
+          drawFish(fx, fy, size, dir, type);
+        }
+      } else {
+        // Front view: a nice school + 1-2 angelfish + ornamental fish
+        const schoolDir = rng() > 0.5 ? 1 : -1;
+        const schoolCenterX = x + w * (0.28 + rng() * 0.44);
+        const schoolCenterY = swimTop + swimH * (0.25 + rng() * 0.4);
+        const schoolCount = Math.max(4, Math.min(9, Math.round(w / 48)));
+
+        for (let i = 0; i < schoolCount; i++) {
+          const fx = Math.max(x + 18, Math.min(x + w - 18, schoolCenterX + (rng() - 0.5) * Math.min(w * 0.4, 110)));
+          const fy = Math.max(swimTop, Math.min(swimBottom, schoolCenterY + (rng() - 0.5) * Math.min(swimH * 0.55, 42)));
+          drawFish(fx, fy, 5.5 + rng() * 2.2, schoolDir, 'school');
+        }
+
+        const specialCount = w > 220 ? 3 : 2;
+        for (let i = 0; i < specialCount; i++) {
+          const fx = x + 26 + rng() * Math.max(10, w - 52);
+          const fy = swimTop + rng() * swimH;
+          const dir = rng() > 0.5 ? 1 : -1;
+          const type = (i === 0 && h > 90) ? 'angel' : 'ornamental';
+          drawFish(fx, fy, 9 + rng() * 3.5, dir, type);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function renderBlueprint() {
+      const canvas = el.blueprintCanvas;
+      canvas.width = CANVAS_W * DPR;
+      canvas.height = CANVAS_H * DPR;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(DPR, DPR);
+
+      const L_exact = inchToCmExact(state.tankL);
+      const W_exact = inchToCmExact(state.tankW);
+      const H_exact = inchToCmExact(state.tankH);
+      const S_exact = inchToCmExact(state.standH);
+
+      // Human width in cm proportional to height (~28% of height)
+      const humanWidth_cm = state.humanHeightCm * 0.285;
+
+      // Dynamic vertical ceiling (minimum 200 cm, extends cleanly if taller)
+      const maxSubjectCm = Math.max(state.humanHeightCm, S_exact + H_exact);
+      const maxRulerCm = Math.max(200, Math.ceil((maxSubjectCm + 18) / 25) * 25);
+
+      // Generous margins for rulers and left/right dimension labels
+      const leftUsableX = 210;            // Room for vertical ruler + left tank height labels
+      const rightUsableX = CANVAS_W - 148; // Room for right side-tank height labels
+      const usableWidthPx = rightUsableX - leftUsableX;
+
+      const topMarginPx = 68;
+      const bottomMarginPx = 76;
+      const usableHeightPx = CANVAS_H - topMarginPx - bottomMarginPx;
+
+      // Compute true 1:1 pxPerCm that fits BOTH vertically and horizontally with 4 comfortable equal gaps
+      const maxPxPerCmY = usableHeightPx / maxRulerCm;
+      const totalSubjectsCm = L_exact + humanWidth_cm + W_exact;
+      const minGapPx = 46; // Minimum gap between objects so nothing ever collides
+      const maxPxPerCmX = (usableWidthPx - minGapPx * 4) / totalSubjectsCm;
+
+      const pxPerCm = Math.min(maxPxPerCmY, maxPxPerCmX, 2.95);
+      const baselineY = CANVAS_H - bottomMarginPx;
+
+      // -----------------------------------------------------------------------
+      // 1. GRAPH PAPER BACKGROUND
+      // -----------------------------------------------------------------------
+      ctx.fillStyle = '#f4f5f6';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      const minorInterval = state.unit === 'cm' ? 5 : 2;
+      const minorStep = minorInterval * cmPerUnit() * pxPerCm;
+      const majorStep = minorStep * 5;
+
+      // Minor grid
+      ctx.strokeStyle = '#e3e6ea';
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      for (let x = 0; x <= CANVAS_W; x += minorStep) {
+        ctx.moveTo(x, 0); ctx.lineTo(x, CANVAS_H);
+      }
+      for (let y = baselineY; y >= 0; y -= minorStep) {
+        ctx.moveTo(0, y); ctx.lineTo(CANVAS_W, y);
+      }
+      for (let y = baselineY + minorStep; y <= CANVAS_H; y += minorStep) {
+        ctx.moveTo(0, y); ctx.lineTo(CANVAS_W, y);
+      }
+      ctx.stroke();
+
+      // Major grid
+      ctx.strokeStyle = '#cfd5dc';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      for (let x = 0; x <= CANVAS_W; x += majorStep) {
+        ctx.moveTo(x, 0); ctx.lineTo(x, CANVAS_H);
+      }
+      for (let y = baselineY; y >= 0; y -= majorStep) {
+        ctx.moveTo(0, y); ctx.lineTo(CANVAS_W, y);
+      }
+      ctx.stroke();
+
+      // -----------------------------------------------------------------------
+      // 2. VERTICAL RULER (LEFT) & HORIZONTAL BASELINE RULER (BOTTOM)
+      // -----------------------------------------------------------------------
+      const rulerX = 92;
+      const yFromFloor = (cm) => baselineY - cm * pxPerCm;
+
+      ctx.strokeStyle = '#475569';
+      ctx.fillStyle = '#2d333b';
+      ctx.font = '500 14px "Noto Sans Thai", Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      // Vertical spine
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(rulerX, yFromFloor(maxRulerCm));
+      ctx.lineTo(rulerX, baselineY);
+      ctx.stroke();
+
+      const lastTick = Math.floor(maxRulerCm / (minorInterval * cmPerUnit()));
+      for (let tick = 0; tick <= lastTick; tick++) {
+        const y = baselineY - tick * minorStep;
+        const isMajor = tick % 10 === 0;
+        const isMid = tick % 2 === 0 && !isMajor;
+        const tickLen = isMajor ? 13 : (isMid ? 8 : 4.5);
+        ctx.lineWidth = isMajor ? 1.4 : 0.95;
+        ctx.beginPath();
+        ctx.moveTo(rulerX - tickLen, y);
+        ctx.lineTo(rulerX, y);
+        ctx.stroke();
+
+        if (isMajor && tick > 0) {
+          ctx.fillText(`${tick * minorInterval} ${unitLabel()}`, rulerX - 18, y);
+        }
+      }
+
+      // Horizontal baseline ruler
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(rulerX - 10, baselineY);
+      ctx.lineTo(CANVAS_W - 26, baselineY);
+      ctx.stroke();
+
+      for (let x = rulerX; x <= CANVAS_W - 26; x += minorStep) {
+        const idx = Math.round((x - rulerX) / minorStep);
+        const isMid = idx % 2 === 0;
+        const tickLen = isMid ? 9 : 4.5;
+        ctx.lineWidth = isMid ? 1.15 : 0.85;
+        ctx.beginPath();
+        ctx.moveTo(x, baselineY);
+        ctx.lineTo(x, baselineY + tickLen);
+        ctx.stroke();
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. EXACT 4-EQUAL-GAP JUSTIFIED HORIZONTAL LAYOUT
+      // -----------------------------------------------------------------------
+      const frontW = L_exact * pxPerCm;
+      const humanW = humanWidth_cm * pxPerCm;
+      const sideW = W_exact * pxPerCm;
+
+      // Gap1 == Gap2 == Gap3 == Gap4
+      const equalGap = (usableWidthPx - (frontW + humanW + sideW)) / 4;
+
+      const frontX = leftUsableX + equalGap;
+      const humanLeftX = frontX + frontW + equalGap;
+      const humanCenterX = humanLeftX + humanW / 2;
+      const sideX = humanLeftX + humanW + equalGap;
+
+      const standHpx = S_exact * pxPerCm;
+      const tankHpx = H_exact * pxPerCm;
+      const standTopY = baselineY - standHpx;
+      const tankTopY = standTopY - tankHpx;
+      const humanTopY = yFromFloor(state.humanHeightCm);
+
+      const rng = createRng(state.fishSeed);
+
+      // -----------------------------------------------------------------------
+      // 4. FRONT VIEW TANK & CABINET STAND
+      // -----------------------------------------------------------------------
+      // Stand cabinet
+      ctx.fillStyle = '#eef0f2';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(frontX, standTopY, frontW, standHpx);
+      ctx.strokeRect(frontX, standTopY, frontW, standHpx);
+
+      // Cabinet doors proportional to width
+      const doorPad = 6;
+      const innerX = frontX + doorPad;
+      const innerY = standTopY + doorPad;
+      const innerW = frontW - doorPad * 2;
+      const innerH = standHpx - doorPad * 2 - 4;
+      ctx.strokeStyle = '#8b95a1';
+      ctx.lineWidth = 1.1;
+      ctx.strokeRect(innerX, innerY, innerW, innerH);
+
+      if (state.tankL > 26 && state.tankL <= 64) {
+        ctx.beginPath();
+        ctx.moveTo(innerX + innerW / 2, innerY);
+        ctx.lineTo(innerX + innerW / 2, innerY + innerH);
+        ctx.stroke();
+      } else if (state.tankL > 64) {
+        ctx.beginPath();
+        ctx.moveTo(innerX + innerW / 3, innerY);
+        ctx.lineTo(innerX + innerW / 3, innerY + innerH);
+        ctx.moveTo(innerX + (innerW * 2) / 3, innerY);
+        ctx.lineTo(innerX + (innerW * 2) / 3, innerY + innerH);
+        ctx.stroke();
+      }
+
+      // Base plinth line
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(frontX, baselineY - 4);
+      ctx.lineTo(frontX + frontW, baselineY - 4);
+      ctx.stroke();
+
+      // Aquarium glass tank
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.fillRect(frontX, tankTopY, frontW, tankHpx);
+      drawAquascapeAndFish(ctx, frontX, tankTopY, frontW, tankHpx, false, rng);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(frontX, tankTopY, frontW, tankHpx);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 0.85;
+      ctx.strokeRect(frontX + 3, tankTopY + 3, frontW - 6, tankHpx - 6);
+
+      // -----------------------------------------------------------------------
+      // 5. HUMAN FIGURE & HEIGHT LABEL
+      // -----------------------------------------------------------------------
+      drawHumanFigure(ctx, state.gender, state.humanHeightCm, humanCenterX, baselineY, pxPerCm);
+
+      // Dashed height reference line from top of head
+      const dashStartX = humanCenterX + Math.max(14, humanW * 0.25);
+      const dashLen = Math.min(72, Math.max(36, equalGap * 0.65));
+      ctx.save();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(dashStartX, humanTopY);
+      ctx.lineTo(dashStartX + dashLen, humanTopY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#1f2937';
+      ctx.font = '600 15px "Noto Sans Thai", Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${state.humanHeightCm} ${t('unitCm')}`, dashStartX + dashLen + 7, humanTopY);
+
+      // -----------------------------------------------------------------------
+      // 6. SIDE VIEW TANK & CABINET STAND
+      // -----------------------------------------------------------------------
+      ctx.fillStyle = '#eef0f2';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(sideX, standTopY, sideW, standHpx);
+      ctx.strokeRect(sideX, standTopY, sideW, standHpx);
+
+      ctx.strokeStyle = '#9ca3af';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sideX, baselineY - 4);
+      ctx.lineTo(sideX + sideW, baselineY - 4);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.fillRect(sideX, tankTopY, sideW, tankHpx);
+      drawAquascapeAndFish(ctx, sideX, tankTopY, sideW, tankHpx, true, rng);
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(sideX, tankTopY, sideW, tankHpx);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 0.85;
+      ctx.strokeRect(sideX + 3, tankTopY + 3, sideW - 6, tankHpx - 6);
+
+      // -----------------------------------------------------------------------
+      // 7. TECHNICAL DIMENSION LINES & LABELS
+      // -----------------------------------------------------------------------
+      ctx.fillStyle = '#1f2937';
+      const alternateUnit = otherUnit();
+      const lengthLabel = formatDimensions([state.tankL]);
+      const widthLabel = formatDimensions([state.tankW]);
+      const heightLabel = formatDimensions([state.tankH]);
+      const standLabel = formatDimensions([state.standH]);
+      const alternateHeight = `(${formatDimensions([state.tankH], alternateUnit)})`;
+      const alternateStand = `(${formatDimensions([state.standH], alternateUnit)})`;
+
+      // Above Front Tank: Length
+      drawArrowLine(ctx, frontX, tankTopY - 16, frontX + frontW, tankTopY - 16);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.font = '600 15px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(lengthLabel, frontX + frontW / 2, tankTopY - 40);
+      ctx.font = '400 14px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(`(${formatDimensions([state.tankL], alternateUnit)})`, frontX + frontW / 2, tankTopY - 22);
+
+      // Below Front Tank: Length
+      const bottomDimY = baselineY + 34;
+      drawArrowLine(ctx, frontX, bottomDimY, frontX + frontW, bottomDimY);
+      ctx.font = '600 15px "Noto Sans Thai", Inter, sans-serif';
+      const tw = ctx.measureText(lengthLabel).width;
+      ctx.fillStyle = '#f4f5f6';
+      ctx.fillRect(frontX + frontW / 2 - tw / 2 - 8, bottomDimY - 10, tw + 16, 20);
+      ctx.fillStyle = '#1f2937';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lengthLabel, frontX + frontW / 2, bottomDimY);
+
+      // Left of Front Tank: Tank Height & Stand Height
+      const leftDimX = frontX - 15;
+      drawArrowLine(ctx, leftDimX, tankTopY, leftDimX, standTopY);
+      drawArrowLine(ctx, leftDimX, standTopY, leftDimX, baselineY);
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 14px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(heightLabel, leftDimX - 10, (tankTopY + standTopY) / 2 - 9);
+      ctx.font = '400 13px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(alternateHeight, leftDimX - 10, (tankTopY + standTopY) / 2 + 9);
+
+      ctx.font = '600 14px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(standLabel, leftDimX - 10, (standTopY + baselineY) / 2 - 9);
+      ctx.font = '400 13px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(alternateStand, leftDimX - 10, (standTopY + baselineY) / 2 + 9);
+
+      // Above Side Tank: Width/Depth
+      drawArrowLine(ctx, sideX, tankTopY - 16, sideX + sideW, tankTopY - 16);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.font = '600 15px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(widthLabel, sideX + sideW / 2, tankTopY - 40);
+      ctx.font = '400 14px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(`(${formatDimensions([state.tankW], alternateUnit)})`, sideX + sideW / 2, tankTopY - 22);
+
+      // Right of Side Tank: Tank Height & Stand Height
+      const rightDimX = sideX + sideW + 15;
+      drawArrowLine(ctx, rightDimX, tankTopY, rightDimX, standTopY);
+      drawArrowLine(ctx, rightDimX, standTopY, rightDimX, baselineY);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 14px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(heightLabel, rightDimX + 10, (tankTopY + standTopY) / 2 - 9);
+      ctx.font = '400 13px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(alternateHeight, rightDimX + 10, (tankTopY + standTopY) / 2 + 9);
+
+      ctx.font = '600 14px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(standLabel, rightDimX + 10, (standTopY + baselineY) / 2 - 9);
+      ctx.font = '400 13px "Noto Sans Thai", Inter, sans-serif';
+      ctx.fillText(alternateStand, rightDimX + 10, (standTopY + baselineY) / 2 + 9);
+    }
+
+    // =========================================================================
+    // 6. DOWNLOAD 2x HiDPI PNG
+    // =========================================================================
+    function downloadBlueprintPng() {
+      try {
+        const pngUrl = el.blueprintCanvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        const size = [state.tankL, state.tankW, state.tankH].map((inches) => Number(inches.toFixed(4))).join('x');
+        link.download = `aquarium-${size}in-person${state.humanHeightCm}cm.png`;
+        link.href = pngUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(t('toastSaved'));
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // =========================================================================
+    // 7. FULLSCREEN LIGHTBOX (Pinch-to-Zoom, Pan, Double-Tap, Wheel, Rotate 90°)
+    // =========================================================================
+    const lb = {
+      scale: 1,
+      tx: 0,
+      ty: 0,
+      rotated: false,
+      isDragging: false,
+      startX: 0,
+      startY: 0,
+      pinchStartDist: 0,
+      pinchStartScale: 1,
+      lastTapTime: 0,
+    };
+
+    function updateLightboxTransform() {
+      const deg = lb.rotated ? 90 : 0;
+      el.lightboxImg.style.transform = `translate(${lb.tx}px, ${lb.ty}px) scale(${lb.scale}) rotate(${deg}deg)`;
+      el.lbZoomPercent.textContent = `${Math.round(lb.scale * 100)}%`;
+    }
+
+    function resetLightbox() {
+      lb.scale = 1;
+      lb.tx = 0;
+      lb.ty = 0;
+      lb.rotated = false;
+      updateLightboxTransform();
+    }
+
+    function openLightbox() {
+      el.lightboxImg.src = el.blueprintCanvas.toDataURL('image/png');
+      updateDynamicLabels();
+      resetLightbox();
+      el.lightboxModal.classList.remove('hidden');
+      el.lightboxModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      el.lightboxModal.classList.add('hidden');
+      el.lightboxModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    el.btnOpenFullscreen.addEventListener('click', openLightbox);
+    el.blueprintCanvas.addEventListener('click', openLightbox);
+    el.lbClose.addEventListener('click', closeLightbox);
+    el.lbSavePng.addEventListener('click', downloadBlueprintPng);
+    el.lbReset.addEventListener('click', resetLightbox);
+
+    el.lbZoomIn.addEventListener('click', () => {
+      lb.scale = Math.min(4, +(lb.scale + 0.35).toFixed(2));
+      updateLightboxTransform();
+    });
+    el.lbZoomOut.addEventListener('click', () => {
+      lb.scale = Math.max(0.7, +(lb.scale - 0.35).toFixed(2));
+      if (lb.scale <= 1) { lb.tx = 0; lb.ty = 0; }
+      updateLightboxTransform();
+    });
+    el.lbRotate.addEventListener('click', () => {
+      lb.rotated = !lb.rotated;
+      lb.tx = 0;
+      lb.ty = 0;
+      updateLightboxTransform();
+    });
+
+    // Mouse wheel zoom
+    el.lightboxStage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.2 : -0.2;
+      lb.scale = Math.max(0.7, Math.min(4, +(lb.scale + delta).toFixed(2)));
+      if (lb.scale <= 1) { lb.tx = 0; lb.ty = 0; }
+      updateLightboxTransform();
+    }, { passive: false });
+
+    // Mouse drag pan
+    el.lightboxStage.addEventListener('mousedown', (e) => {
+      lb.isDragging = true;
+      lb.startX = e.clientX - lb.tx;
+      lb.startY = e.clientY - lb.ty;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!lb.isDragging) return;
+      lb.tx = e.clientX - lb.startX;
+      lb.ty = e.clientY - lb.startY;
+      updateLightboxTransform();
+    });
+    window.addEventListener('mouseup', () => { lb.isDragging = false; });
+
+    // Touch: Pinch-to-Zoom, Pan, and Double-Tap
+    const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+    el.lightboxStage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        lb.isDragging = false;
+        lb.pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+        lb.pinchStartScale = lb.scale;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lb.lastTapTime < 280) {
+          // Double-tap toggle zoom 1x <-> 2.2x
+          lb.scale = lb.scale > 1.3 ? 1 : 2.2;
+          lb.tx = 0;
+          lb.ty = 0;
+          updateLightboxTransform();
+          lb.lastTapTime = 0;
+          return;
+        }
+        lb.lastTapTime = now;
+        lb.isDragging = true;
+        lb.startX = e.touches[0].clientX - lb.tx;
+        lb.startY = e.touches[0].clientY - lb.ty;
+      }
+    }, { passive: true });
+
+    el.lightboxStage.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && lb.pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        lb.scale = Math.max(0.7, Math.min(4, +(lb.pinchStartScale * (dist / lb.pinchStartDist)).toFixed(2)));
+        updateLightboxTransform();
+      } else if (e.touches.length === 1 && lb.isDragging) {
+        e.preventDefault();
+        lb.tx = e.touches[0].clientX - lb.startX;
+        lb.ty = e.touches[0].clientY - lb.startY;
+        updateLightboxTransform();
+      }
+    }, { passive: false });
+
+    el.lightboxStage.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) lb.pinchStartDist = 0;
+      if (e.touches.length === 0) lb.isDragging = false;
+    });
+
+    // Escape key closes lightbox
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el.lightboxModal.classList.contains('hidden')) {
+        closeLightbox();
+      }
+    });
+
+    // =========================================================================
+    // 8. NAVIGATION & CONTROL EVENT LISTENERS
+    // =========================================================================
+    function setHeight(val) {
+      const clamped = Math.max(100, Math.min(220, Math.round(Number(val) || 175)));
+      state.humanHeightCm = clamped;
+      el.landingHeightInput.value = clamped;
+      el.vizHeightInput.value = clamped;
+      updateDynamicLabels();
+      if (state.screen === 'visualizer') renderBlueprint();
+    }
+
+    function setStandHeight(inches) {
+      state.standH = clampSize('standH', inches);
+      el.standInput.value = sizeInUnit(state.standH);
+      updateDynamicLabels();
+      if (state.screen === 'visualizer') renderBlueprint();
+    }
+
+    function switchScreen(target) {
+      state.screen = target;
+      el.screenLanding.classList.toggle('screen-hidden', target !== 'landing');
+      el.screenVisualizer.classList.toggle('screen-hidden', target !== 'visualizer');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (target === 'visualizer') {
+        renderBlueprint();
+      }
+    }
+
+    // Language switchers (both screens)
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        state.lang = btn.dataset.lang;
+        applyTranslations();
+      });
+    });
+
+    // Gender buttons (both screens)
+    document.querySelectorAll('.gender-btn, .mini-gender-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.gender = btn.dataset.gender;
+        updateGenderButtons();
+        if (state.screen === 'visualizer') renderBlueprint();
+      });
+    });
+
+    // Landing height controls
+    el.landingHeightMinus.addEventListener('click', () => setHeight(state.humanHeightCm - 1));
+    el.landingHeightPlus.addEventListener('click', () => setHeight(state.humanHeightCm + 1));
+    el.landingHeightInput.addEventListener('change', (e) => setHeight(e.target.value));
+    el.btnStartVisualizer.addEventListener('click', () => {
+      setHeight(el.landingHeightInput.value);
+      switchScreen('visualizer');
+    });
+
+    // Visualizer top bar
+    el.btnBackLanding.addEventListener('click', () => switchScreen('landing'));
+    el.scaleUnit.addEventListener('change', () => {
+      state.unit = el.scaleUnit.value;
+      updateSizeInputs();
+      applyTranslations();
+    });
+    el.btnSavePng.addEventListener('click', downloadBlueprintPng);
+    el.btnShuffleFish.addEventListener('click', () => {
+      state.fishSeed = Math.floor(Math.random() * 1000000);
+      renderBlueprint();
+      showToast(t('toastShuffled'));
+    });
+
+    // Visualizer inline height & stand controls
+    el.vizHeightMinus.addEventListener('click', () => setHeight(state.humanHeightCm - 1));
+    el.vizHeightPlus.addEventListener('click', () => setHeight(state.humanHeightCm + 1));
+    el.vizHeightInput.addEventListener('change', (e) => setHeight(e.target.value));
+
+    el.standMinus.addEventListener('click', () => setStandHeight(state.standH - cmPerUnit() / INCH_IN_CM));
+    el.standPlus.addEventListener('click', () => setStandHeight(state.standH + cmPerUnit() / INCH_IN_CM));
+    el.standInput.addEventListener('change', () => setStandHeight(readSizeInput('standH')));
+
+    // Custom tank inputs
+    const handleCustomChange = (key) => {
+      state.selectedPresetId = 'custom';
+      state[key] = clampSize(key, readSizeInput(key));
+      updateDynamicLabels();
+      renderBlueprint();
+    };
+    for (const key of ['tankL', 'tankW', 'tankH']) {
+      const input = el[SIZE_INPUTS[key].id];
+      input.addEventListener('input', () => handleCustomChange(key));
+      input.addEventListener('change', () => {
+        input.value = sizeInUnit(state[key]);
+      });
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE
+    // =========================================================================
+    updateGenderButtons();
+    el.scaleUnit.value = state.unit;
+    updateSizeInputs();
+    applyTranslations();
+
+    // Ensure fonts are loaded before first canvas draw
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (state.screen === 'visualizer') renderBlueprint();
+      });
+    }
+  </script>
+</body>
+</html>
