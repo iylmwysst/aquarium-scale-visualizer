@@ -470,6 +470,9 @@
         <button type="button" id="lbFit" class="px-3 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-medium transition cursor-pointer">
           <span data-i18n="fitView">พอดีจอ</span>
         </button>
+        <button type="button" id="lbReset" class="px-3 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-medium transition cursor-pointer">
+          <span data-i18n="resetView">รีเซ็ต</span>
+        </button>
       </div>
     </div>
   </div>
@@ -521,6 +524,7 @@
         unitIn: 'นิ้ว',
         rotate90: 'หมุนแนวนอน',
         fitView: 'พอดีจอ',
+        resetView: 'รีเซ็ต',
         toastSaved: 'บันทึกภาพ PNG เรียบร้อยแล้ว',
         toastShuffled: 'สุ่มฝูงปลาใหม่แล้ว',
       },
@@ -558,6 +562,7 @@
         unitIn: 'in',
         rotate90: 'Rotate 90°',
         fitView: 'Fit to screen',
+        resetView: 'Reset',
         toastSaved: 'Saved blueprint PNG successfully',
         toastShuffled: 'Fish school shuffled',
       }
@@ -670,6 +675,7 @@
       lbZoomPercent: document.getElementById('lbZoomPercent'),
       lbRotate: document.getElementById('lbRotate'),
       lbFit: document.getElementById('lbFit'),
+      lbReset: document.getElementById('lbReset'),
       // Toast
       toast: document.getElementById('toast'),
       toastMsg: document.getElementById('toastMsg'),
@@ -1634,14 +1640,18 @@
       updateLightboxTransform();
     }
 
+    function resetLightbox() {
+      lb.rotated = false;
+      fitLightbox();
+    }
+
     function openLightbox() {
       el.lightboxImg.src = el.blueprintCanvas.toDataURL('image/png');
       updateDynamicLabels();
       el.lightboxModal.classList.remove('hidden');
       el.lightboxModal.classList.add('flex');
       document.body.style.overflow = 'hidden';
-      lb.rotated = false;
-      fitLightbox();
+      resetLightbox();
     }
 
     function closeLightbox() {
@@ -1655,6 +1665,7 @@
     el.lbClose.addEventListener('click', closeLightbox);
     el.lbSavePng.addEventListener('click', downloadBlueprintPng);
     el.lbFit.addEventListener('click', fitLightbox);
+    el.lbReset.addEventListener('click', resetLightbox);
 
     const lightboxResizeObserver = new ResizeObserver(() => {
       if (!el.lightboxModal.classList.contains('hidden')) sizeLightboxImage();
